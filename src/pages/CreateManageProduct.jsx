@@ -3,7 +3,7 @@ import { Eye, Edit, Trash2, Plus, Filter, Search, ArrowLeft } from 'lucide-react
 import { useAuth } from '../context/AuthContext';
 import AddProductModal from '../components/CreateProductModal';
 import ForecastChartModal from '../components/ForecastChartModal';
-import axios from 'axios';
+import api from '../api/graft';
 import { useNavigate } from 'react-router-dom';
 
 const ProductManagementPage = () => {
@@ -21,18 +21,7 @@ const ProductManagementPage = () => {
 
     const handleDelete = async (id) => {
         try {
-            const token = localStorage.getItem("token");
-            const res = await fetch(`http://127.0.0.1:8000/products/${id}`, {
-                method: "DELETE",
-                headers: {
-                    accept: "*/*",
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-
-            if (!res.ok) {
-                throw new Error(`Delete failed: ${res.status}`);
-            }
+            await api.deleteProduct(id);
 
             // Refresh table
             fetchProducts();
@@ -43,22 +32,8 @@ const ProductManagementPage = () => {
 
     const handlePriceOptimisations = async () => {
         try {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                throw new Error('No authentication token found');
-            }
             const products_name = selectedProducts.map(id => products.find(p => p.product_id === id).name);
-            const response = await axios.post('http://127.0.0.1:8000/products/demand-forcast/', { products_name }, {
-                headers: {
-                    'accept': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-
-            if (!response.status === 200) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            const data = response.data;
+            const data = await api.demandForecast(products_name);
             let mapping = {}
             for (const item of data){
                 mapping[item.product_id]= item.optimized_price;
@@ -73,22 +48,8 @@ const ProductManagementPage = () => {
 
     const forcastProducts = async () => {
         try {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                throw new Error('No authentication token found');
-            }
             const products_name = selectedProducts.map(id => products.find(p => p.product_id === id).name);
-            const response = await axios.post('http://127.0.0.1:8000/products/demand-forcast/', { products_name }, {
-                headers: {
-                    'accept': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-
-            if (!response.status === 200) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            const data = response.data;
+            const data = await api.demandForecast(products_name);
             console.log("Forecast data:", data);
             setForecastData(data);
             setDemandForecastEnabled(true);
@@ -101,23 +62,7 @@ const ProductManagementPage = () => {
 
     const fetchProducts = async () => {
         try {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                throw new Error('No authentication token found');
-            }
-
-            const response = await fetch('http://127.0.0.1:8000/products/', {
-                headers: {
-                    'accept': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-
-            const data = await response.json();
+            const data = await api.listProducts();
             setProducts(data);
         } catch (err) {
             setError(err.message);

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../api/graft";
 import Button from "../components/Button";
 import Input from "../components/Input";
 
@@ -11,19 +11,14 @@ export default function PermissionsPage() {
     e.preventDefault();
 
     try {
-      await axios.post("http://127.0.0.1:8000/permissions/", {
-        user_id: Number(userId),
-        permission_name: permission,
-      }, {
-        headers: { "Content-Type": "application/json" }
-      });
+      await api.addPermission(userId, permission);
 
       alert("Permission updated successfully");
       setUserId("");
       setPermission("");
     } catch (error) {
       console.error(error);
-      alert("Failed to update permission");
+      alert(error?.message || "Failed to update permission");
     }
   };
 

@@ -4,7 +4,7 @@ import Button from "../components/Button";
 import { useNavigate } from "react-router-dom";
 import Input from "../components/Input";
 import AuthCard from "../components/AuthCard";
-import axios from "axios";
+import api from "../api/graft";
 
 export default function SignupPage() {
   const [name, setName] = useState("");
@@ -16,17 +16,13 @@ export default function SignupPage() {
     e.preventDefault();
 
     try {
-      const response = await axios.post("http://127.0.0.1:8000/users", {
-        email,
-        password,
-        name,
-      });
+      await api.signup(name, email, password);
 
 
       navigate("/");
     } catch (error) {
       console.error(error);
-      alert("Invalid login credentials");
+      alert(error?.message || "Sign up failed");
     }
   };
 

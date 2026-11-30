@@ -3,7 +3,7 @@ import Button from "../components/Button";
 import Input from "../components/Input";
 import AuthCard from "../components/AuthCard";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../api/graft";
 import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
@@ -16,19 +16,15 @@ export default function LoginPage() {
     e.preventDefault();
 
     try {
-      const response = await axios.post("http://127.0.0.1:8000/login", {
-        email,
-        password,
-      });
+      const accessToken = await api.login(email, password);
 
-      login(response.data.access_token);
+      login(accessToken);
 
       navigate("/home");
     } catch (error) {
       console.error(error);
       alert("Invalid login credentials");
     }
-    console.log({ email, password });
   };
 
   return (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import api from "../api/graft";
 
 export default function AddProductModal({ onClose, onSuccess }) {
   const [form, setForm] = useState({
@@ -19,25 +20,8 @@ export default function AddProductModal({ onClose, onSuccess }) {
   };
 
   const handleSubmit = async () => {
-    const token = localStorage.getItem("token");
     try {
-      const res = await fetch("http://127.0.0.1:8000/products/", {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          ...form,
-          cost_price: parseFloat(form.cost_price) || 0,
-          selling_price: parseFloat(form.selling_price) || 0,
-          stock_available: parseInt(form.stock_available) || 0,
-          units_sold: parseInt(form.units_sold) || 0,
-        }),
-      });
-
-      if (!res.ok) throw new Error("Failed to add product");
+      await api.createProduct(form);
       onSuccess();
       onClose();
     } catch (err) {
